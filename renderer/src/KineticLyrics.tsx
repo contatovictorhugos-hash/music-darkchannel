@@ -1,0 +1,188 @@
+import React from "react";
+import {
+  AbsoluteFill,
+  Audio,
+  interpolate,
+  spring,
+  staticFile,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
+import { loadFont } from "@remotion/google-fonts/PlayfairDisplay";
+
+const { fontFamily } = loadFont("normal", {
+  weights: ["700", "900"],
+  subsets: ["latin"],
+});
+
+export interface TimedWord {
+  text: string;
+  start: number;
+  end: number;
+  highlight?: boolean;
+}
+
+export interface LyricBlock {
+  id: number;
+  start: number;
+  end: number;
+  background?: "black" | "purple";
+  words: TimedWord[];
+}
+
+export interface LyricsData {
+  fps: number;
+  durationInSeconds: number;
+  blocks: LyricBlock[];
+}
+
+const PURPLE_BG = "#4E1454";
+const PURPLE_ACCENT = "#8E24AA";
+
+/**
+ * Estrela de 4 pontas usada na abertura (0s - 2s),
+ * expandindo até preencher a tela e depois revelando o fundo preto.
+ */
+const FourPointStarIntro: React.FC<{ currentTime: number }> = ({
+  currentTime,
+}) => {
+  if (currentTime > 2.0) return null;
+
+  const scale = interpolate(currentTime, [0, 1.0], [0.4, 18], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+  const opacity = interpolate(currentTime, [1.3, 1.9], [1, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+  return (
+    <AbsoluteFill
+      style={{
+        justifyContent: "center",
+        alignItems: "center",
+        pointerEvents: "none",
+        opacity,
+      }}
+    >
+      <svg
+        width="300"
+        height="300"
+        viewBox="0 0 100 100"
+        style={{
+          transform: `scale(${scale})`,
+        }}
+      >
+        <path
+          d="M50 0 Q55 45 100 50 Q55 55 50 100 Q45 55 0 50 Q45 45 50 0 Z"
+          fill={PURPLE_BG}
+        />
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+export const KineticLyrics: React.FC<{ data: LyricsData }> = ({ data }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const currentTime = frame / fps;
+
+  const activeBlock = data.blocks.find(
+    (b) => currentTime >= b.start && currentTime < b.end
+  );
+
+  const isPurpleBg = activeBlock?.background === "purple";
+
+  return (
+    <AbsoluteFill
+      style={{
+        backgroundColor: isPurpleBg ? PURPLE_BG : "#000000",
+        justifyContent: "center",
+        alignItems: "center",
+        fontFamily,
+        padding: "0 90px",
+      }}
+    >
+      {/* Áudio extraído ou fornecido na pasta public/ */}
+      <Audio src={staticFile("audio.mp3")} />
+
+      {/* Abertura com estrela roxa de 4 pontas */}
+      <FourPointStarIntro currentTime={currentTime} />
+
+      {/* Bloco de tipografia cinética empilhada */}
+      {activeBlock && (
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            textAlign: "center",
+            gap: "6px",
+          }}
+        >
+          {activeBlock.words.map((word, idx) => {
+            const wordStartFrame = Math.round(word.start * fps);
+            const localFrame = frame - wordStartFrame;
+            if (localFrame < 0) return null;
+
+            const scale = spring({
+              frame: localFrame,
+              fps,
+              config: { damping: 14, stiffness: 220, mass: 0.6 },
+            });
+
+            const entryOpacity = interpolate(localFrame, [0, 4], [0, 1], {
+              extrapolateRight: "clamp",
+            });
+
+            // Efeito de contraste: palavra atual em 100%, palavras anteriores recuam para 0.35
+            const isPastWord = currentTime >= word.end;
+            const finalOpacity = isPastWord ? 0.35 : entryOpacity;
+
+            const color = word.highlight
+              ? isPurpleBg
+                ? "#000000"
+                : PURPLE_ACCENT
+              : "#FFFFFF";
+
+            return (
+              <div
+                key={`${activeBlock.id}-${idx}`}
+                style={{
+                  color,
+                  fontSize: 96,
+                  fontWeight: 900,
+                  lineHeight: 0.92,
+                  letterSpacing: "-0.03em",
+                  textTransform: "lowercase",
+                  opacity: finalOpacity,
+                  transform: `scale(${interpolate(scale, [0, 1], [0.85, 1])})`,
+                }}
+              >
+                {word.text}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Estrela fixa na base (assinatura visual do canal) */}
+      <div
+        style={{
+          position: "absolute",
+          bottom: 110,
+          display: "flex",
+          justifyContent: "center",
+          width: "100%",
+        }}
+      >
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="#FFFFFF">
+          <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
+        </svg>
+      </div>
+    </AbsoluteFill>
+  );
+};
