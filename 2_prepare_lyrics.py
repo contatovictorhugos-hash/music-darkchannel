@@ -1,10 +1,12 @@
 """
 Módulo 2: Converte um arquivo .lrc em JSON de tipografia cinética,
-recorta o áudio via FFmpeg e opcionalmente alinha palavra por palavra
-usando faster-whisper diretamente sobre o áudio recortado.
+recorta o áudio via FFmpeg, alinha palavra por palavra via faster-whisper
+e opcionalmente traduz palavras ou blocos via deep-translator.
 
 Uso:
-  python3 2_prepare_lyrics.py --lrc letra.lrc --audio musica.mp3 --start 35 --end 88 --align whisper
+  python3 2_prepare_lyrics.py --lrc letra.lrc --audio musica.mp3 --start 35 --end 88 \
+    --align whisper --translate pt --translate-mode word --theme purple \
+    --title "High Forever" --artist "Petite Meller"
 """
 
 import argparse
@@ -17,10 +19,29 @@ from pathlib import Path
 
 LRC_LINE_RE = re.compile(r"^\[(\d{2}):(\d{2}(?:\.\d{2,3})?)\]\s*(.*)$")
 ROOT_DIR = Path(__file__).resolve().parent
+VALID_THEMES = ("purple", "yellow", "red", "blue", "green")
+MYMEMORY_LOCALE_MAP = {
+    "pt": "pt-BR",
+    "en": "en-US",
+    "es": "es-ES",
+    "fr": "fr-FR",
+    "it": "it-IT",
+    "de": "de-DE",
+}
+SPANISH_HINT_RE = re.compile(r"[ñ¿¡áéíóú]|\b(quiero|eres|amor|corazón|cuando|siempre|para|todo)\b", re.I)
 
 
 def _norm_word(word: str) -> str:
     return re.sub(r"[^\wáéíóúâêôãõçñ]", "", word.lower())
+
+
+def _to_mymemory_locale(code: str) -> str:
+    return MYMEMORY_LOCALE_MAP.get(code.lower(), code)
+
+
+def _guess_source_lang(texts: list[str]) -> str:
+    joined = " ".join(texts)
+    return "es" if SPANISH_HINT_RE.search(joined) else "en"
 
 
 def parse_lrc(lrc_path: Path) -> list[dict]:
@@ -59,13 +80,147 @@ def slice_entries(entries: list[dict], start_sec: float, end_sec: float | None) 
     return sliced
 
 
+def translate_unique_texts(
+    texts: list[str],
+    target_lang: str,
+    source_lang: str | None = None,
+) -> dict[str, str]:
+    """Traduz uma lista de textos únicos usando deep-translator (Google com fallback MyMemory)."""
+    unique = []
+    seen = set()
+    for t in texts:
+        clean = t.strip()
+        if clean and clean.lower() not in seen:
+            seen.add(clean.lower())
+            unique.append(clean)
+
+    if not unique:
+        return {}
+
+    try:
+        from deep_translator import GoogleTranslator, MyMemoryTranslator
+    except ImportError:
+        venv_dir = ROOT_DIR / ".venv"
+        venv_python = venv_dir / "bin" / "python"
+        if venv_python.exists() and Path(sys.prefix).resolve() != venv_dir.resolve():
+            script = (
+                "import json, sys; "
+                "import importlib.util; "
+                "spec = importlib.util.spec_from_file_location('p', sys.argv[1]); "
+                "m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); "
+                "texts = json.loads(sys.argv[2]); "
+                "src = sys.argv[4] or None; "
+                "print(json.dumps(m.translate_unique_texts(texts, sys.argv[3], src), ensure_ascii=False))"
+            )
+            res = subprocess.run(
+                [
+                    str(venv_python),
+                    "-c",
+                    script,
+                    str(Path(__file__).resolve()),
+                    json.dumps(unique, ensure_ascii=False),
+                    target_lang,
+                    source_lang or "",
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            return json.loads(res.stdout.strip().splitlines()[-1])
+        raise RuntimeError(
+            "deep-translator não está instalado. Instale no venv com: "
+            ".venv/bin/python -m pip install deep-translator"
+        )
+
+    guessed_src = _guess_source_lang(unique)
+    src = source_lang if (source_lang and source_lang.lower() in MYMEMORY_LOCALE_MAP) else guessed_src
+    google_translator = GoogleTranslator(source="auto", target=target_lang)
+    try:
+        mymemory_translator = MyMemoryTranslator(
+            source=_to_mymemory_locale(src),
+            target=_to_mymemory_locale(target_lang),
+        )
+    except Exception:
+        mymemory_translator = MyMemoryTranslator(
+            source=_to_mymemory_locale(guessed_src),
+            target=_to_mymemory_locale(target_lang),
+        )
+
+    chunks: list[list[str]] = []
+    current_chunk: list[str] = []
+    current_len = 0
+    for item in unique:
+        added_len = len(item) + (1 if current_chunk else 0)
+        if current_chunk and (len(current_chunk) >= 25 or current_len + added_len > 450):
+            chunks.append(current_chunk)
+            current_chunk = [item]
+            current_len = len(item)
+        else:
+            current_chunk.append(item)
+            current_len += added_len
+    if current_chunk:
+        chunks.append(current_chunk)
+
+    mapping: dict[str, str] = {}
+    for chunk in chunks:
+        payload = "\n".join(chunk)
+        translated_block: str | None = None
+        try:
+            translated_block = google_translator.translate(payload)
+        except Exception:
+            translated_block = mymemory_translator.translate(payload)
+
+        lines = [line.strip() for line in (translated_block or "").splitlines() if line.strip()]
+        if len(lines) == len(chunk):
+            for orig, tr in zip(chunk, lines):
+                mapping[orig.lower()] = tr or orig
+        else:
+            for orig in chunk:
+                try:
+                    tr = mymemory_translator.translate(orig)
+                except Exception:
+                    tr = orig
+                mapping[orig.lower()] = (tr or orig).strip()
+
+    return mapping
+
+
+def apply_translations(
+    data: dict,
+    target_lang: str,
+    mode: str = "word",
+    source_lang: str | None = None,
+) -> dict:
+    """Aplica traduções por palavra ('word') ou por bloco ('block') no JSON cinético."""
+    blocks = data.get("blocks", [])
+    if mode == "block":
+        phrases = [" ".join(w["text"] for w in b["words"]) for b in blocks]
+        mapping = translate_unique_texts(phrases, target_lang, source_lang=source_lang)
+        for b, phrase in zip(blocks, phrases):
+            b["translation"] = mapping.get(phrase.lower(), "")
+    else:
+        raw_words = [
+            re.sub(r"^[^\wáéíóúâêôãõçñ']+|[^\wáéíóúâêôãõçñ']+$", "", w["text"])
+            for b in blocks
+            for w in b["words"]
+        ]
+        mapping = translate_unique_texts(raw_words, target_lang, source_lang=source_lang)
+        for b in blocks:
+            for w in b["words"]:
+                key = re.sub(r"^[^\wáéíóúâêôãõçñ']+|[^\wáéíóúâêôãõçñ']+$", "", w["text"]).lower()
+                if key:
+                    w["translation"] = mapping.get(key, "")
+
+    data["translateMode"] = mode
+    return data
+
+
 def extract_whisper_words(
     audio_path: Path,
     prompt_text: str = "",
     model_size: str = "small",
-) -> list[dict]:
-    """Extrai timestamps palavra por palavra do áudio usando faster-whisper."""
-    venv_python = ROOT_DIR / ".venv" / "bin" / "python"
+) -> dict:
+    """Extrai timestamps palavra por palavra e idioma detectado usando faster-whisper."""
     try:
         import faster_whisper  # noqa: F401
         import numpy  # noqa: F401
@@ -90,7 +245,7 @@ def extract_whisper_words(
             return json.loads(res.stdout.strip().splitlines()[-1])
         raise RuntimeError(
             "faster-whisper não está instalado. Crie o venv e instale com: "
-            "python3 -m venv .venv && .venv/bin/pip install faster-whisper"
+            "python3 -m venv .venv && .venv/bin/python -m pip install faster-whisper"
         )
 
     import numpy as np
@@ -117,7 +272,7 @@ def extract_whisper_words(
     audio = np.frombuffer(raw, dtype=np.float32)
 
     model = WhisperModel(model_size, device="cpu", compute_type="int8")
-    segments, _ = model.transcribe(
+    segments, info = model.transcribe(
         audio,
         word_timestamps=True,
         initial_prompt=prompt_text or None,
@@ -136,13 +291,16 @@ def extract_whisper_words(
                     "end": round(max(float(w.end), float(w.start) + 0.08), 3),
                 }
             )
-    return words
+    return {
+        "words": words,
+        "language": getattr(info, "language", None),
+    }
 
 
 def build_kinetic_blocks(
     entries: list[dict],
     highlight_words: set[str],
-    purple_indices: set[int],
+    themed_indices: set[int],
     intro_seconds: float,
     sync_offset: float = -0.18,
     sing_ratio: float = 0.65,
@@ -178,7 +336,7 @@ def build_kinetic_blocks(
             )
             cursor += w_dur
 
-        bg = "purple" if idx in purple_indices else "black"
+        bg = "themed" if idx in themed_indices else "black"
         blocks.append(
             {
                 "id": idx,
@@ -202,7 +360,7 @@ def align_blocks_with_whisper(
     entries: list[dict],
     whisper_words: list[dict],
     highlight_words: set[str],
-    purple_indices: set[int],
+    themed_indices: set[int],
     intro_seconds: float,
     sync_offset: float = -0.08,
 ) -> dict:
@@ -213,7 +371,7 @@ def align_blocks_with_whisper(
     fallback = build_kinetic_blocks(
         entries,
         highlight_words,
-        purple_indices,
+        themed_indices,
         intro_seconds,
         sync_offset=sync_offset,
     )
@@ -307,6 +465,11 @@ def prepare_project_assets(
     sync_offset: float | None = None,
     align_mode: str = "whisper",
     whisper_model: str = "small",
+    theme: str = "purple",
+    translate_lang: str | None = None,
+    translate_mode: str = "word",
+    title: str | None = None,
+    artist: str | None = None,
     highlight_words: set[str] | None = None,
     purple_indices: set[int] | None = None,
     audio_source: Path | None = None,
@@ -323,14 +486,16 @@ def prepare_project_assets(
 
     target_audio = audio_out if (audio_out and audio_out.exists()) else audio_source
 
+    detected_lang: str | None = None
     if align_mode == "whisper" and target_audio is not None:
         effective_offset = -0.08 if sync_offset is None else sync_offset
         prompt_text = " ".join(e["text"] for e in sliced)
         print(f"🎙️ Alinhando palavras reais via faster-whisper ({whisper_model})...")
-        whisper_words = extract_whisper_words(target_audio, prompt_text, whisper_model)
+        whisper_res = extract_whisper_words(target_audio, prompt_text, whisper_model)
+        detected_lang = whisper_res.get("language")
         data = align_blocks_with_whisper(
             sliced,
-            whisper_words,
+            whisper_res["words"],
             highlight_words or set(),
             purple_indices or set(),
             intro_seconds=lead_in,
@@ -345,6 +510,18 @@ def prepare_project_assets(
             intro_seconds=lead_in,
             sync_offset=effective_offset,
         )
+
+    data["theme"] = theme if theme in VALID_THEMES else "purple"
+
+    if title or artist:
+        data["meta"] = {
+            "title": (title or "").strip(),
+            "artist": (artist or "").strip(),
+        }
+
+    if translate_lang:
+        print(f"🌐 Traduzindo para '{translate_lang}' (modo: {translate_mode}) via deep-translator...")
+        data = apply_translations(data, translate_lang, mode=translate_mode, source_lang=detected_lang)
 
     if audio_duration is not None:
         data["durationInSeconds"] = round(audio_duration, 2)
@@ -362,16 +539,21 @@ def main() -> None:
     parser.add_argument("--start", type=float, default=0.0, help="Início da letra desejada em segundos")
     parser.add_argument("--end", type=float, default=None, help="Fim do corte em segundos")
     parser.add_argument("--lead-in", type=float, default=2.0, help="Abertura da estrela em s (padrão: 2.0)")
-    parser.add_argument("--sync-offset", type=float, default=None, help="Ajuste manual em s (padrão: -0.08 whisper / -0.18 lrc)")
+    parser.add_argument("--sync-offset", type=float, default=None, help="Ajuste manual em s")
     parser.add_argument("--align", choices=["whisper", "lrc"], default="whisper", help="Modo de sincronia das palavras")
     parser.add_argument("--whisper-model", type=str, default="small", help="Modelo faster-whisper (tiny, base, small)")
+    parser.add_argument("--theme", choices=VALID_THEMES, default="purple", help="Tema de cor")
+    parser.add_argument("--translate", type=str, default=None, help="Idioma de tradução opcional (ex: pt, es, en)")
+    parser.add_argument("--translate-mode", choices=["word", "block"], default="word", help="Tradução por palavra (padrão) ou bloco")
+    parser.add_argument("--title", type=str, default=None, help="Nome da música exibido na abertura")
+    parser.add_argument("--artist", type=str, default=None, help="Nome do artista exibido na abertura")
     parser.add_argument("--highlight", type=str, default="amor,amar,perfeita,perfecta", help="Palavras destaque")
-    parser.add_argument("--purple-blocks", type=str, default="3", help="Índices dos blocos com fundo roxo")
+    parser.add_argument("--purple-blocks", "--themed-blocks", dest="themed_blocks", type=str, default="3", help="Índices dos blocos com fundo colorido")
     parser.add_argument("--out", default="renderer/src/lyrics.json", help="JSON de saída")
     args = parser.parse_args()
 
     highlights = {w.strip().lower() for w in args.highlight.split(",") if w.strip()}
-    purple_idx = {int(i.strip()) for i in args.purple_blocks.split(",") if i.strip().isdigit()}
+    themed_idx = {int(i.strip()) for i in args.themed_blocks.split(",") if i.strip().isdigit()}
 
     data = prepare_project_assets(
         lrc_path=Path(args.lrc),
@@ -382,8 +564,13 @@ def main() -> None:
         sync_offset=args.sync_offset,
         align_mode=args.align,
         whisper_model=args.whisper_model,
+        theme=args.theme,
+        translate_lang=args.translate,
+        translate_mode=args.translate_mode,
+        title=args.title,
+        artist=args.artist,
         highlight_words=highlights,
-        purple_indices=purple_idx,
+        purple_indices=themed_idx,
         audio_source=Path(args.audio) if args.audio else None,
         audio_out=Path(args.audio_out) if args.audio else None,
     )

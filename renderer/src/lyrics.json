@@ -1,589 +1,673 @@
 {
   "fps": 30,
-  "introSeconds": 2.0,
-  "durationInSeconds": 55.84,
+  "introSeconds": 1.6,
+  "durationInSeconds": 50.41,
   "blocks": [
     {
       "id": 0,
-      "start": 2.08,
-      "end": 4.75,
+      "start": 0.0,
+      "end": 3.04,
       "background": "black",
       "words": [
         {
-          "text": "Mami,",
-          "start": 2.08,
-          "end": 2.76,
-          "highlight": false
+          "text": "I",
+          "start": 0.0,
+          "end": 0.28,
+          "highlight": false,
+          "translation": "Eu"
         },
         {
-          "text": "eres",
-          "start": 3.02,
-          "end": 3.12,
-          "highlight": false
+          "text": "just",
+          "start": 0.28,
+          "end": 0.56,
+          "highlight": false,
+          "translation": "só"
         },
         {
-          "text": "lo",
-          "start": 3.12,
-          "end": 3.46,
-          "highlight": false
+          "text": "wanna",
+          "start": 0.56,
+          "end": 0.8,
+          "highlight": false,
+          "translation": "quero"
         },
         {
-          "text": "que",
-          "start": 3.46,
-          "end": 3.74,
-          "highlight": false
+          "text": "call",
+          "start": 0.8,
+          "end": 1.54,
+          "highlight": false,
+          "translation": "ligar"
         },
         {
-          "text": "quiero",
-          "start": 3.74,
-          "end": 4.44,
-          "highlight": true
+          "text": "you",
+          "start": 1.54,
+          "end": 1.98,
+          "highlight": false,
+          "translation": "você"
         }
       ]
     },
     {
       "id": 1,
-      "start": 4.75,
-      "end": 7.42,
+      "start": 3.04,
+      "end": 5.69,
       "background": "black",
       "words": [
         {
-          "text": "Cuando",
-          "start": 4.75,
-          "end": 5.38,
-          "highlight": false
+          "text": "I",
+          "start": 3.04,
+          "end": 3.48,
+          "highlight": false,
+          "translation": "Eu"
         },
         {
-          "text": "veo",
-          "start": 5.38,
-          "end": 5.76,
-          "highlight": false
+          "text": "just",
+          "start": 3.48,
+          "end": 3.7,
+          "highlight": false,
+          "translation": "só"
         },
         {
-          "text": "tu",
-          "start": 5.76,
-          "end": 6.02,
-          "highlight": false
+          "text": "wanna",
+          "start": 3.7,
+          "end": 4.06,
+          "highlight": false,
+          "translation": "quero"
         },
         {
-          "text": "sonrisa",
-          "start": 6.02,
-          "end": 7.08,
-          "highlight": false
+          "text": "say",
+          "start": 4.06,
+          "end": 4.5,
+          "highlight": false,
+          "translation": "dizer"
         }
       ]
     },
     {
       "id": 2,
-      "start": 7.42,
-      "end": 9.99,
+      "start": 5.69,
+      "end": 9.39,
       "background": "black",
       "words": [
         {
-          "text": "Y",
-          "start": 7.42,
-          "end": 7.8,
-          "highlight": false
+          "text": "I",
+          "start": 5.69,
+          "end": 6.04,
+          "highlight": false,
+          "translation": "Eu"
         },
         {
-          "text": "es",
-          "start": 7.8,
-          "end": 8.02,
-          "highlight": false
+          "text": "just",
+          "start": 6.04,
+          "end": 6.72,
+          "highlight": false,
+          "translation": "só"
         },
         {
-          "text": "lo",
-          "start": 8.02,
-          "end": 8.16,
-          "highlight": false
+          "text": "wanna",
+          "start": 6.72,
+          "end": 7.04,
+          "highlight": false,
+          "translation": "quero"
         },
         {
-          "text": "que",
-          "start": 8.16,
-          "end": 8.32,
-          "highlight": false
+          "text": "love",
+          "start": 7.04,
+          "end": 7.52,
+          "highlight": true,
+          "translation": "te amo"
         },
         {
-          "text": "me",
-          "start": 8.32,
-          "end": 8.54,
-          "highlight": false
-        },
-        {
-          "text": "debilita",
-          "start": 8.54,
-          "end": 9.74,
-          "highlight": false
+          "text": "you",
+          "start": 7.52,
+          "end": 8.18,
+          "highlight": false,
+          "translation": "você"
         }
       ]
     },
     {
       "id": 3,
-      "start": 9.99,
-      "end": 12.61,
-      "background": "purple",
+      "start": 9.39,
+      "end": 12.38,
+      "background": "themed",
       "words": [
         {
-          "text": "Quiero",
-          "start": 9.99,
-          "end": 10.8,
-          "highlight": true
+          "text": "You",
+          "start": 9.39,
+          "end": 9.74,
+          "highlight": false,
+          "translation": "você"
         },
         {
-          "text": "llevarte",
-          "start": 10.8,
-          "end": 11.32,
-          "highlight": false
+          "text": "are",
+          "start": 9.74,
+          "end": 9.98,
+          "highlight": false,
+          "translation": "estão"
         },
         {
-          "text": "a",
-          "start": 11.32,
-          "end": 11.46,
-          "highlight": false
+          "text": "far",
+          "start": 9.98,
+          "end": 10.28,
+          "highlight": false,
+          "translation": "longe"
         },
         {
-          "text": "una",
-          "start": 11.46,
-          "end": 11.66,
-          "highlight": false
-        },
-        {
-          "text": "cita",
-          "start": 11.66,
-          "end": 12.44,
-          "highlight": false
+          "text": "away",
+          "start": 10.28,
+          "end": 11.9,
+          "highlight": true,
+          "translation": "longe"
         }
       ]
     },
     {
       "id": 4,
-      "start": 12.61,
-      "end": 15.4,
+      "start": 12.38,
+      "end": 15.53,
       "background": "black",
       "words": [
         {
-          "text": "Yo",
-          "start": 12.61,
-          "end": 13.22,
-          "highlight": false
+          "text": "Only",
+          "start": 12.38,
+          "end": 12.9,
+          "highlight": false,
+          "translation": "Apenas"
         },
         {
-          "text": "te",
-          "start": 13.22,
-          "end": 13.52,
-          "highlight": false
+          "text": "when",
+          "start": 12.9,
+          "end": 13.16,
+          "highlight": false,
+          "translation": "quando"
         },
         {
-          "text": "quiero",
-          "start": 13.52,
-          "end": 13.76,
-          "highlight": true
+          "text": "I",
+          "start": 13.16,
+          "end": 13.42,
+          "highlight": false,
+          "translation": "Eu"
         },
         {
-          "text": "enseñar",
-          "start": 13.76,
-          "end": 14.5,
-          "highlight": false
+          "text": "see",
+          "start": 13.42,
+          "end": 13.66,
+          "highlight": false,
+          "translation": "ver"
         },
         {
-          "text": "todo",
-          "start": 14.5,
-          "end": 14.96,
-          "highlight": false
+          "text": "you",
+          "start": 13.66,
+          "end": 15.0,
+          "highlight": false,
+          "translation": "você"
         }
       ]
     },
     {
       "id": 5,
-      "start": 15.4,
-      "end": 18.02,
+      "start": 15.53,
+      "end": 18.61,
       "background": "black",
       "words": [
         {
-          "text": "El",
-          "start": 15.4,
-          "end": 16.08,
-          "highlight": false
+          "text": "Things",
+          "start": 15.53,
+          "end": 15.9,
+          "highlight": false,
+          "translation": "As coisas"
         },
         {
-          "text": "amor",
-          "start": 16.08,
-          "end": 16.3,
-          "highlight": true
+          "text": "are",
+          "start": 15.9,
+          "end": 16.14,
+          "highlight": false,
+          "translation": "estão"
         },
         {
-          "text": "que",
-          "start": 16.3,
-          "end": 16.52,
-          "highlight": false
+          "text": "making",
+          "start": 16.14,
+          "end": 16.46,
+          "highlight": false,
+          "translation": "fazendo"
         },
         {
-          "text": "yo",
-          "start": 16.52,
-          "end": 16.74,
-          "highlight": false
-        },
-        {
-          "text": "te",
-          "start": 16.74,
-          "end": 17.04,
-          "highlight": false
-        },
-        {
-          "text": "tengo",
-          "start": 17.04,
-          "end": 18.1,
-          "highlight": false
+          "text": "sense",
+          "start": 16.46,
+          "end": 17.44,
+          "highlight": true,
+          "translation": "sentido"
         }
       ]
     },
     {
       "id": 6,
-      "start": 18.1,
-      "end": 20.47,
+      "start": 18.61,
+      "end": 20.98,
       "background": "black",
       "words": [
         {
-          "text": "Tan",
-          "start": 18.1,
-          "end": 18.58,
-          "highlight": false
+          "text": "I",
+          "start": 18.61,
+          "end": 18.96,
+          "highlight": false,
+          "translation": "Eu"
         },
         {
-          "text": "sencilla",
-          "start": 18.58,
-          "end": 19.1,
-          "highlight": false
+          "text": "just",
+          "start": 18.96,
+          "end": 19.14,
+          "highlight": false,
+          "translation": "só"
         },
         {
-          "text": "que",
-          "start": 19.1,
-          "end": 19.34,
-          "highlight": false
+          "text": "wanna",
+          "start": 19.14,
+          "end": 19.48,
+          "highlight": false,
+          "translation": "quero"
         },
         {
-          "text": "tú",
-          "start": 19.34,
-          "end": 19.8,
-          "highlight": false
+          "text": "bother",
+          "start": 19.48,
+          "end": 20.04,
+          "highlight": false,
+          "translation": "incomodar"
         },
         {
-          "text": "eres",
-          "start": 19.8,
-          "end": 20.42,
-          "highlight": false
+          "text": "you",
+          "start": 20.04,
+          "end": 20.98,
+          "highlight": false,
+          "translation": "você"
         }
       ]
     },
     {
       "id": 7,
-      "start": 20.47,
-      "end": 22.63,
+      "start": 20.98,
+      "end": 24.74,
       "background": "black",
       "words": [
         {
-          "text": "Para",
-          "start": 20.47,
-          "end": 21.42,
-          "highlight": false
-        },
-        {
-          "text": "mí,",
-          "start": 21.42,
+          "text": "In",
+          "start": 20.98,
           "end": 21.62,
-          "highlight": false
+          "highlight": false,
+          "translation": "No"
         },
         {
-          "text": "tú",
-          "start": 21.7,
-          "end": 21.78,
-          "highlight": false
+          "text": "the",
+          "start": 21.62,
+          "end": 21.88,
+          "highlight": false,
+          "translation": "o"
         },
         {
-          "text": "eres",
-          "start": 21.78,
-          "end": 22.06,
-          "highlight": false
+          "text": "middle",
+          "start": 21.88,
+          "end": 22.2,
+          "highlight": true,
+          "translation": "meio"
         },
         {
-          "text": "perfecta",
-          "start": 22.06,
-          "end": 23.14,
-          "highlight": true
+          "text": "of",
+          "start": 22.2,
+          "end": 22.56,
+          "highlight": false,
+          "translation": "do"
+        },
+        {
+          "text": "the",
+          "start": 22.56,
+          "end": 22.7,
+          "highlight": false,
+          "translation": "o"
+        },
+        {
+          "text": "day",
+          "start": 22.7,
+          "end": 23.52,
+          "highlight": false,
+          "translation": "dia"
         }
       ]
     },
     {
       "id": 8,
-      "start": 23.14,
-      "end": 26.24,
+      "start": 24.74,
+      "end": 27.91,
       "background": "black",
       "words": [
         {
-          "text": "Yo",
-          "start": 23.14,
-          "end": 23.54,
-          "highlight": false
+          "text": "I",
+          "start": 24.74,
+          "end": 25.2,
+          "highlight": false,
+          "translation": "Eu"
         },
         {
-          "text": "te",
-          "start": 23.54,
-          "end": 24.26,
-          "highlight": false
+          "text": "just",
+          "start": 25.2,
+          "end": 25.28,
+          "highlight": false,
+          "translation": "só"
         },
         {
-          "text": "quiero",
-          "start": 24.26,
-          "end": 24.86,
-          "highlight": true
+          "text": "wanna",
+          "start": 25.26,
+          "end": 26.38,
+          "highlight": false,
+          "translation": "quero"
         },
         {
-          "text": "amar",
-          "start": 24.86,
-          "end": 25.96,
-          "highlight": true
+          "text": "call",
+          "start": 26.38,
+          "end": 26.46,
+          "highlight": false,
+          "translation": "ligar"
+        },
+        {
+          "text": "you",
+          "start": 26.38,
+          "end": 26.84,
+          "highlight": false,
+          "translation": "você"
         }
       ]
     },
     {
       "id": 9,
-      "start": 26.24,
-      "end": 31.42,
-      "background": "purple",
+      "start": 27.91,
+      "end": 30.99,
+      "background": "black",
       "words": [
         {
-          "text": "Te",
-          "start": 26.24,
-          "end": 26.76,
-          "highlight": false
+          "text": "I",
+          "start": 27.91,
+          "end": 28.26,
+          "highlight": false,
+          "translation": "Eu"
         },
         {
-          "text": "quiero",
-          "start": 26.76,
-          "end": 27.32,
-          "highlight": true
+          "text": "just",
+          "start": 28.26,
+          "end": 28.44,
+          "highlight": false,
+          "translation": "só"
         },
         {
-          "text": "enseñar",
-          "start": 27.32,
-          "end": 29.2,
-          "highlight": false
+          "text": "wanna",
+          "start": 28.44,
+          "end": 28.9,
+          "highlight": false,
+          "translation": "quero"
         },
         {
-          "text": "el",
-          "start": 29.2,
-          "end": 29.6,
-          "highlight": false
-        },
-        {
-          "text": "amor",
-          "start": 29.6,
-          "end": 30.12,
-          "highlight": true
-        },
-        {
-          "text": "y",
-          "start": 30.12,
-          "end": 30.78,
-          "highlight": false
-        },
-        {
-          "text": "más",
-          "start": 30.78,
-          "end": 31.48,
-          "highlight": false
+          "text": "say",
+          "start": 28.9,
+          "end": 29.88,
+          "highlight": false,
+          "translation": "dizer"
         }
       ]
     },
     {
       "id": 10,
-      "start": 31.48,
-      "end": 34.18,
+      "start": 30.99,
+      "end": 34.15,
       "background": "black",
       "words": [
         {
-          "text": "Y",
-          "start": 31.48,
-          "end": 32.04,
-          "highlight": false
+          "text": "I",
+          "start": 30.99,
+          "end": 31.34,
+          "highlight": false,
+          "translation": "Eu"
         },
         {
-          "text": "eres",
-          "start": 32.04,
-          "end": 32.5,
-          "highlight": false
+          "text": "just",
+          "start": 31.34,
+          "end": 31.52,
+          "highlight": false,
+          "translation": "só"
         },
         {
-          "text": "perfecta",
-          "start": 32.5,
-          "end": 34.18,
-          "highlight": true
+          "text": "wanna",
+          "start": 31.52,
+          "end": 31.82,
+          "highlight": false,
+          "translation": "quero"
+        },
+        {
+          "text": "love",
+          "start": 31.82,
+          "end": 32.46,
+          "highlight": true,
+          "translation": "te amo"
+        },
+        {
+          "text": "you",
+          "start": 32.46,
+          "end": 33.38,
+          "highlight": false,
+          "translation": "você"
         }
       ]
     },
     {
       "id": 11,
-      "start": 34.18,
-      "end": 39.55,
-      "background": "black",
+      "start": 34.15,
+      "end": 37.35,
+      "background": "themed",
       "words": [
         {
-          "text": "Tu",
-          "start": 34.18,
+          "text": "You",
+          "start": 34.15,
+          "end": 34.5,
+          "highlight": false,
+          "translation": "você"
+        },
+        {
+          "text": "are",
+          "start": 34.5,
           "end": 34.74,
-          "highlight": false
+          "highlight": false,
+          "translation": "estão"
         },
         {
-          "text": "cuerpo",
+          "text": "far",
           "start": 34.74,
-          "end": 35.12,
-          "highlight": false
+          "end": 35.04,
+          "highlight": false,
+          "translation": "longe"
         },
         {
-          "text": "hermoso",
-          "start": 35.12,
-          "end": 37.04,
-          "highlight": false
-        },
-        {
-          "text": "que",
-          "start": 37.04,
-          "end": 37.4,
-          "highlight": false
-        },
-        {
-          "text": "luce",
-          "start": 37.4,
-          "end": 37.9,
-          "highlight": false
-        },
-        {
-          "text": "tan",
-          "start": 37.9,
-          "end": 38.54,
-          "highlight": false
-        },
-        {
-          "text": "bello",
-          "start": 38.54,
-          "end": 39.12,
-          "highlight": false
+          "text": "away",
+          "start": 35.04,
+          "end": 36.76,
+          "highlight": true,
+          "translation": "longe"
         }
       ]
     },
     {
       "id": 12,
-      "start": 39.55,
-      "end": 47.43,
+      "start": 37.35,
+      "end": 40.28,
       "background": "black",
       "words": [
         {
-          "text": "Y",
-          "start": 39.55,
-          "end": 40.02,
-          "highlight": false
+          "text": "Only",
+          "start": 37.35,
+          "end": 37.7,
+          "highlight": false,
+          "translation": "Apenas"
         },
         {
-          "text": "esos",
-          "start": 40.02,
-          "end": 40.38,
-          "highlight": false
+          "text": "when",
+          "start": 37.7,
+          "end": 37.98,
+          "highlight": false,
+          "translation": "quando"
         },
         {
-          "text": "ojitos,",
-          "start": 40.38,
-          "end": 41.82,
-          "highlight": false
+          "text": "I",
+          "start": 37.98,
+          "end": 38.2,
+          "highlight": false,
+          "translation": "Eu"
         },
         {
-          "text": "ni",
-          "start": 42.22,
-          "end": 42.8,
-          "highlight": false
+          "text": "see",
+          "start": 38.2,
+          "end": 38.78,
+          "highlight": false,
+          "translation": "ver"
         },
         {
-          "text": "se",
-          "start": 42.8,
-          "end": 43.1,
-          "highlight": false
-        },
-        {
-          "text": "diga",
-          "start": 43.1,
-          "end": 43.98,
-          "highlight": false
-        },
-        {
-          "text": "más",
-          "start": 43.98,
-          "end": 44.92,
-          "highlight": false
+          "text": "you",
+          "start": 38.78,
+          "end": 39.94,
+          "highlight": false,
+          "translation": "você"
         }
       ]
     },
     {
       "id": 13,
-      "start": 47.43,
-      "end": 54.85,
+      "start": 40.28,
+      "end": 43.43,
       "background": "black",
       "words": [
         {
-          "text": "Ni",
-          "start": 47.43,
-          "end": 48.307,
-          "highlight": false
+          "text": "Things",
+          "start": 40.28,
+          "end": 40.7,
+          "highlight": false,
+          "translation": "As coisas"
         },
         {
-          "text": "se",
-          "start": 48.307,
-          "end": 49.184,
-          "highlight": false
+          "text": "are",
+          "start": 40.7,
+          "end": 40.94,
+          "highlight": false,
+          "translation": "estão"
         },
         {
-          "text": "diga",
-          "start": 49.184,
-          "end": 50.938,
-          "highlight": false
+          "text": "making",
+          "start": 40.94,
+          "end": 41.24,
+          "highlight": false,
+          "translation": "fazendo"
         },
         {
-          "text": "más",
-          "start": 51.14,
-          "end": 51.22,
-          "highlight": false
+          "text": "sense",
+          "start": 41.24,
+          "end": 42.1,
+          "highlight": true,
+          "translation": "sentido"
         }
       ]
     },
     {
       "id": 14,
-      "start": 54.85,
-      "end": 58.85,
+      "start": 43.43,
+      "end": 46.15,
       "background": "black",
       "words": [
         {
-          "text": "¡Ahí",
-          "start": 54.85,
-          "end": 55.37,
-          "highlight": false
+          "text": "I",
+          "start": 43.43,
+          "end": 43.78,
+          "highlight": false,
+          "translation": "Eu"
         },
         {
-          "text": "te",
-          "start": 55.37,
-          "end": 55.63,
-          "highlight": false
+          "text": "just",
+          "start": 43.78,
+          "end": 43.96,
+          "highlight": false,
+          "translation": "só"
         },
         {
-          "text": "va,",
-          "start": 55.63,
-          "end": 56.02,
-          "highlight": false
+          "text": "wanna",
+          "start": 43.96,
+          "end": 44.38,
+          "highlight": false,
+          "translation": "quero"
         },
         {
-          "text": "chiquitita!",
-          "start": 56.02,
-          "end": 57.45,
-          "highlight": false
+          "text": "bother",
+          "start": 44.38,
+          "end": 44.94,
+          "highlight": false,
+          "translation": "incomodar"
+        },
+        {
+          "text": "you",
+          "start": 44.94,
+          "end": 45.92,
+          "highlight": false,
+          "translation": "você"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "start": 46.15,
+      "end": 50.15,
+      "background": "black",
+      "words": [
+        {
+          "text": "In",
+          "start": 46.15,
+          "end": 46.72,
+          "highlight": false,
+          "translation": "No"
+        },
+        {
+          "text": "the",
+          "start": 46.72,
+          "end": 47.04,
+          "highlight": false,
+          "translation": "o"
+        },
+        {
+          "text": "middle",
+          "start": 47.04,
+          "end": 47.12,
+          "highlight": true,
+          "translation": "meio"
+        },
+        {
+          "text": "of",
+          "start": 47.04,
+          "end": 47.38,
+          "highlight": false,
+          "translation": "do"
+        },
+        {
+          "text": "the",
+          "start": 47.38,
+          "end": 47.52,
+          "highlight": false,
+          "translation": "o"
+        },
+        {
+          "text": "day",
+          "start": 47.52,
+          "end": 48.08,
+          "highlight": false,
+          "translation": "dia"
         }
       ]
     }
-  ]
+  ],
+  "theme": "yellow",
+  "meta": {
+    "title": "High Forever",
+    "artist": "Petite Meller"
+  },
+  "translateMode": "word"
 }
