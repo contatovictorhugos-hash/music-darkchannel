@@ -103,6 +103,14 @@ export interface LyricsData {
 const isBlockThemed = (block?: LyricBlock): boolean =>
   block?.background === "themed" || block?.background === "purple";
 
+const hexToRgba = (hex: string, alpha: number): string => {
+  const clean = hex.replace("#", "");
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};
+
 const StarIcon: React.FC<{
   size?: number;
   fill: string;
@@ -175,7 +183,7 @@ export type KineticLyricsProps = {
 
 export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
   const frame = useCurrentFrame();
-  const { fps, height } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
   const currentTime = frame / fps;
   const lyricsData = data ?? { fps: 30, durationInSeconds: 15, blocks: [] };
   const introSeconds = lyricsData.introSeconds ?? 2.0;
@@ -188,29 +196,90 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
     (b) => currentTime >= b.start && currentTime < b.end
   );
   const activeBlock = activeIdx >= 0 ? lyricsData.blocks[activeIdx] : undefined;
-  const prevBlock =
-    activeIdx > 0 ? lyricsData.blocks[activeIdx - 1] : undefined;
 
-  // Transição rápida de 4 frames ao alternar entre preto e a cor do tema
-  const isCurrentThemed = isBlockThemed(activeBlock);
-  const wasPrevThemed = isBlockThemed(prevBlock);
-  let bgBlend = isCurrentThemed ? 1 : 0;
-  if (activeBlock && isCurrentThemed !== wasPrevThemed) {
-    const blockLocalFrame = frame - Math.round(activeBlock.start * fps);
-    bgBlend = interpolate(
-      blockLocalFrame,
-      [0, 4],
-      [wasPrevThemed ? 1 : 0, isCurrentThemed ? 1 : 0],
+  const bottomStarOffset = height >= 1920 ? 86 : 48;
+  const starCenterFromBottom = bottomStarOffset + 24;
+  const isBlockTranslateMode = lyricsData.translateMode === "block";
+
+  // Agrupa blocos temáticos contíguos para manter a cor contínua sem piscar entre eles
+  const themedSpans: Array<{ start: number; end: number }> = [];
+  for (const b of lyricsData.blocks) {
+    if (!isBlockThemed(b)) continue;
+    const last = themedSpans[themedSpans.length - 1];
+    if (last && b.start - last.end < 0.4) {
+      last.end = Math.max(last.end, b.end);
+    } else {
+      themedSpans.push({ start: b.start, end: b.end });
+    }
+  }
+
+  // Onda radial saindo da estrela inferior (ida ~0.80s, saída ~0.80s)
+  let waveCoverage = 0;
+  for (const span of themedSpans) {
+    const entryStart = Math.max(0, span.start - 0.16);
+    const entryEnd = span.start + 0.64;
+    const exitStart = Math.max(span.start + 0.12, span.end - 0.1);
+    const exitEnd = span.end + 0.7;
+
+    if (currentTime < entryStart || currentTime > exitEnd) continue;
+
+    const entryProgress = interpolate(
+      currentTime,
+      [entryStart, entryEnd],
+      [0, 1],
       {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
+        easing: Easing.inOut(Easing.cubic),
       }
     );
+    const exitProgress = interpolate(
+      currentTime,
+      [exitStart, exitEnd],
+      [1, 0],
+      {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+        easing: Easing.inOut(Easing.cubic),
+      }
+    );
+    waveCoverage = Math.max(
+      waveCoverage,
+      Math.min(entryProgress, exitProgress)
+    );
   }
-  const backgroundColor = interpolateColors(
-    bgBlend,
-    [0, 1],
-    ["#000000", theme.bg]
+
+  const maxRadius =
+    Math.hypot(width / 2, height - starCenterFromBottom) * 1.05;
+  const feather = Math.max(140, Math.round(maxRadius * 0.28));
+  const fullRadius = maxRadius + feather;
+  const waveRadius = waveCoverage * fullRadius;
+  const innerRadius = Math.max(0, waveRadius - feather);
+
+  const waveOpacity = interpolate(waveCoverage, [0, 0.25], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.quad),
+  });
+
+  // Mistura proporcional à presença real da onda na estrela e no centro da tela
+  const starBlend =
+    Math.min(1, waveRadius / Math.max(1, feather * 0.45)) * waveOpacity;
+  const textCenterDist = Math.max(
+    0,
+    height / 2 + (isBlockTranslateMode ? 60 : 0) - starCenterFromBottom
+  );
+  const centerGradientAlpha =
+    waveRadius <= 0
+      ? 0
+      : textCenterDist <= innerRadius
+        ? 1
+        : textCenterDist >= waveRadius
+          ? 0
+          : 1 - (textCenterDist - innerRadius) / feather;
+  const centerBlend = Math.max(
+    0,
+    Math.min(1, centerGradientAlpha * waveOpacity)
   );
 
   const baseFontSize = height >= 1920 ? 94 : 72;
@@ -218,7 +287,6 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
   const hasWordTranslation =
     lyricsData.translateMode !== "block" &&
     Boolean(activeBlock?.words.some((w) => w.translation));
-  const isBlockTranslateMode = lyricsData.translateMode === "block";
 
   const fontSize =
     wordCount >= 6
@@ -227,7 +295,6 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
         ? Math.round(baseFontSize * 0.88)
         : baseFontSize;
 
-  const bottomStarOffset = height >= 1920 ? 86 : 48;
   const blockTranslationBottom = bottomStarOffset + (height >= 1920 ? 124 : 88);
   const hasMeta = Boolean(lyricsData.meta?.title || lyricsData.meta?.artist);
 
@@ -334,13 +401,14 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
         extrapolateRight: "clamp",
       }) * pulseReady;
 
-    // Pulinho harmônico e suave (-7px) nos graves mais fortes
-    const kickStrength = interpolate(smoothBass, [0.16, 0.36], [0, 1], {
+    // Pulinho harmônico e suave no eixo Y nos graves mais fortes
+    const kickStrength = interpolate(smoothBass, [0.14, 0.33], [0, 1], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
       easing: Easing.inOut(Easing.sin),
     });
-    kickHopY = -7 * kickStrength * pulseReady;
+    const maxKickHop = height >= 1920 ? 18 : 13;
+    kickHopY = -maxKickHop * kickStrength * pulseReady;
 
     // Halo expansivo na batida forte (procurando pico nos últimos 8 frames)
     let hitAge: number | null = null;
@@ -366,10 +434,19 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
 
   const starFinalScale = starEntryScale * (1 + bassBoost);
   const starColor = interpolateColors(
-    bgBlend,
+    starBlend,
     [0, 1],
     [theme.star, theme.starOnBg]
   );
+  const highlightColor = interpolateColors(
+    centerBlend,
+    [0, 1],
+    [theme.accent, theme.highlightOnBg]
+  );
+  const waveBackground =
+    innerRadius >= maxRadius
+      ? theme.bg
+      : `radial-gradient(circle at 50% calc(100% - ${starCenterFromBottom}px), ${theme.bg} 0px, ${theme.bg} ${Math.round(innerRadius)}px, ${hexToRgba(theme.bg, 0.55)} ${Math.round(innerRadius + feather * 0.55)}px, ${hexToRgba(theme.bg, 0)} ${Math.round(waveRadius)}px)`;
 
   const blockTranslationOpacity = activeBlock
     ? interpolate(
@@ -386,7 +463,7 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
   return (
     <AbsoluteFill
       style={{
-        backgroundColor,
+        backgroundColor: "#000000",
         justifyContent: "center",
         alignItems: "center",
         fontFamily,
@@ -394,6 +471,17 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
       }}
     >
       <Audio src={audioUrl} />
+
+      {/* Onda radial de cor do tema saindo da estrela inferior */}
+      {waveCoverage > 0.001 && (
+        <AbsoluteFill
+          style={{
+            pointerEvents: "none",
+            opacity: waveOpacity,
+            background: waveBackground,
+          }}
+        />
+      )}
 
       {/* Abertura com estrela de 4 pontas na cor do tema */}
       <FourPointStarIntro
@@ -406,6 +494,7 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
       {activeBlock && (
         <div
           style={{
+            position: "relative",
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
@@ -447,11 +536,7 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
             );
             const finalOpacity = Math.min(entryOpacity, pastOpacity);
 
-            const color = word.highlight
-              ? isCurrentThemed
-                ? theme.highlightOnBg
-                : theme.accent
-              : "#FFFFFF";
+            const color = word.highlight ? highlightColor : "#FFFFFF";
 
             return (
               <div
