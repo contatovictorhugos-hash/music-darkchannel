@@ -145,22 +145,31 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
         >
           {activeBlock.words.map((word, idx) => {
             const wordStartFrame = Math.round(word.start * fps);
+            const wordEndFrame = Math.round(word.end * fps);
             const localFrame = frame - wordStartFrame;
             if (localFrame < 0) return null;
 
             const scale = spring({
               frame: localFrame,
               fps,
-              config: { damping: 14, stiffness: 220, mass: 0.6 },
+              config: { damping: 18, stiffness: 360, mass: 0.45 },
             });
 
-            const entryOpacity = interpolate(localFrame, [0, 4], [0, 1], {
+            const entryOpacity = interpolate(localFrame, [0, 2], [0, 1], {
               extrapolateRight: "clamp",
             });
 
-            // Palavra atual em 100%, palavras anteriores recuam para 0.35
-            const isPastWord = currentTime >= word.end;
-            const finalOpacity = isPastWord ? 0.35 : entryOpacity;
+            // Transição suave para 0.35 após o fim da palavra (evita corte seco)
+            const pastOpacity = interpolate(
+              frame - wordEndFrame,
+              [0, 4],
+              [1, 0.35],
+              {
+                extrapolateLeft: "clamp",
+                extrapolateRight: "clamp",
+              }
+            );
+            const finalOpacity = Math.min(entryOpacity, pastOpacity);
 
             const color = word.highlight
               ? isPurpleBg

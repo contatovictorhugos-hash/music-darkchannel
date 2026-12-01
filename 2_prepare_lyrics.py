@@ -56,10 +56,12 @@ def build_kinetic_blocks(
     highlight_words: set[str],
     purple_indices: set[int],
     intro_seconds: float,
+    sync_offset: float = -0.18,
 ) -> dict:
     """
     Transforma cada verso em um bloco empilhado com timestamps por palavra
     interpolados proporcionalmente ao tamanho de cada palavra.
+    sync_offset negativo antecipa levemente o visual para compensar o ataque da animação.
     """
     blocks = []
     total_duration = 0.0
@@ -68,10 +70,12 @@ def build_kinetic_blocks(
         words = entry["text"].split()
         if not words:
             continue
-        duration = entry["end"] - entry["start"]
+        shifted_start = max(0.0, round(entry["start"] + sync_offset, 3))
+        shifted_end = max(shifted_start + 0.2, round(entry["end"] + sync_offset, 3))
+        duration = shifted_end - shifted_start
         total_chars = sum(max(len(w), 1) for w in words)
 
-        cursor = entry["start"]
+        cursor = shifted_start
         timed_words = []
         for w in words:
             weight = max(len(w), 1) / total_chars
@@ -91,13 +95,13 @@ def build_kinetic_blocks(
         blocks.append(
             {
                 "id": idx,
-                "start": entry["start"],
-                "end": entry["end"],
+                "start": shifted_start,
+                "end": shifted_end,
                 "background": bg,
                 "words": timed_words,
             }
         )
-        total_duration = max(total_duration, entry["end"])
+        total_duration = max(total_duration, shifted_end)
 
     return {
         "fps": 30,
@@ -148,6 +152,7 @@ def prepare_project_assets(
     start_sec: float = 0.0,
     end_sec: float | None = None,
     lead_in: float = 2.0,
+    sync_offset: float = -0.18,
     highlight_words: set[str] | None = None,
     purple_indices: set[int] | None = None,
     audio_source: Path | None = None,
@@ -163,6 +168,7 @@ def prepare_project_assets(
         highlight_words or set(),
         purple_indices or set(),
         intro_seconds=lead_in,
+        sync_offset=sync_offset,
     )
 
     if audio_source is not None and audio_out is not None:
@@ -188,6 +194,12 @@ def main() -> None:
         help="Segundos antes da letra para a abertura da estrela (padrão: 2.0)",
     )
     parser.add_argument(
+        "--sync-offset",
+        type=float,
+        default=-0.18,
+        help="Ajuste de tempo em segundos (negativo antecipa a palavra; padrão: -0.18)",
+    )
+    parser.add_argument(
         "--highlight",
         type=str,
         default="amor,amar,perfeita,perfecta",
@@ -211,6 +223,7 @@ def main() -> None:
         start_sec=args.start,
         end_sec=args.end,
         lead_in=args.lead_in,
+        sync_offset=args.sync_offset,
         highlight_words=highlights,
         purple_indices=purple_idx,
         audio_source=Path(args.audio) if args.audio else None,
