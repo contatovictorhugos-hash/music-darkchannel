@@ -70,7 +70,9 @@ def run_job(job: dict) -> Path:
     start_sec = float(job.get("start", 0.0))
     end_sec = float(job["end"]) if job.get("end") is not None else None
     lead_in = float(job.get("lead_in", 2.0))
-    sync_offset = float(job.get("sync_offset", -0.18))
+    sync_offset = float(job["sync_offset"]) if job.get("sync_offset") is not None else None
+    align_mode = job.get("align", "whisper")
+    whisper_model = job.get("whisper_model", "small")
     ratio = job.get("ratio", "9:16")
     highlights_raw = job.get("highlight", "amor,amar,perfeita,perfecta")
     purple_raw = job.get("purple_blocks", "3")
@@ -104,6 +106,8 @@ def run_job(job: dict) -> Path:
         end_sec=end_sec,
         lead_in=lead_in,
         sync_offset=sync_offset,
+        align_mode=align_mode,
+        whisper_model=whisper_model,
         highlight_words=highlights,
         purple_indices=purple_idx,
         audio_source=audio_path,
@@ -137,7 +141,9 @@ def main() -> None:
     parser.add_argument("--start", type=float, default=0.0, help="Início da primeira frase desejada (s)")
     parser.add_argument("--end", type=float, default=None, help="Fim do corte (s)")
     parser.add_argument("--lead-in", type=float, default=2.0, help="Abertura antes da primeira frase (s)")
-    parser.add_argument("--sync-offset", type=float, default=-0.18, help="Ajuste de sincronia em s (padrão: -0.18)")
+    parser.add_argument("--sync-offset", type=float, default=None, help="Ajuste de sincronia em s (padrão: -0.08 whisper / -0.18 lrc)")
+    parser.add_argument("--align", choices=["whisper", "lrc"], default="whisper", help="Modo de alinhamento das palavras")
+    parser.add_argument("--whisper-model", type=str, default="small", help="Modelo faster-whisper (tiny, base, small)")
     parser.add_argument("--ratio", choices=["9:16", "16:9", "1:1"], default="9:16", help="Proporção do vídeo")
     parser.add_argument("--highlight", type=str, default="amor,amar,perfeita,perfecta", help="Palavras destaque")
     parser.add_argument("--purple-blocks", type=str, default="3", help="Índices dos blocos com fundo roxo")
@@ -163,6 +169,8 @@ def main() -> None:
             "end": args.end,
             "lead_in": args.lead_in,
             "sync_offset": args.sync_offset,
+            "align": args.align,
+            "whisper_model": args.whisper_model,
             "ratio": args.ratio,
             "highlight": args.highlight,
             "purple_blocks": args.purple_blocks,

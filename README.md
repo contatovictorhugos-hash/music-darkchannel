@@ -7,14 +7,15 @@ Pipeline 100% gratuito e local para criar vídeos curtos (TikTok, Reels, Shorts)
 - **Node.js 18+**
 - **FFmpeg / FFprobe** instalados no `PATH`
 
-Instale as dependências do renderizador uma única vez:
+Instale as dependências uma única vez:
 ```bash
 cd renderer && npm install
+cd .. && python3 -m venv .venv && .venv/bin/pip install faster-whisper
 ```
 
 ## Uso rápido (1 comando)
 
-### 1. Com música local + busca automática da letra (LRCLIB)
+### 1. Com música local + busca automática da letra (LRCLIB) + alinhamento real (faster-whisper)
 ```bash
 python3 run_pipeline.py \
   --audio sua_musica.mp3 \
@@ -22,6 +23,7 @@ python3 run_pipeline.py \
   --start 35 \
   --end 88
 ```
+*(Por padrão usa `--align whisper` para sincronia palavra por palavra no áudio. Para modo rápido sem IA de áudio, use `--align lrc`.)*
 
 ### 2. Com música local + arquivo `.lrc` próprio
 ```bash

@@ -5,584 +5,584 @@
   "blocks": [
     {
       "id": 0,
-      "start": 0.02,
-      "end": 2.94,
+      "start": 0.0,
+      "end": 3.04,
       "background": "black",
       "words": [
         {
           "text": "I",
-          "start": 0.02,
-          "end": 0.192,
+          "start": 0.0,
+          "end": 0.28,
           "highlight": false
         },
         {
           "text": "just",
-          "start": 0.192,
-          "end": 0.879,
+          "start": 0.28,
+          "end": 0.56,
           "highlight": false
         },
         {
           "text": "wanna",
-          "start": 0.879,
-          "end": 1.738,
+          "start": 0.56,
+          "end": 0.8,
           "highlight": false
         },
         {
           "text": "call",
-          "start": 1.738,
-          "end": 2.425,
+          "start": 0.8,
+          "end": 1.54,
           "highlight": false
         },
         {
           "text": "you",
-          "start": 2.425,
-          "end": 2.94,
+          "start": 1.54,
+          "end": 1.98,
           "highlight": false
         }
       ]
     },
     {
       "id": 1,
-      "start": 2.94,
-      "end": 6.23,
+      "start": 3.04,
+      "end": 5.69,
       "background": "black",
       "words": [
         {
           "text": "I",
-          "start": 2.94,
-          "end": 3.193,
+          "start": 3.04,
+          "end": 3.48,
           "highlight": false
         },
         {
           "text": "just",
-          "start": 3.193,
-          "end": 4.205,
+          "start": 3.48,
+          "end": 3.7,
           "highlight": false
         },
         {
           "text": "wanna",
-          "start": 4.205,
-          "end": 5.471,
+          "start": 3.7,
+          "end": 4.06,
           "highlight": false
         },
         {
           "text": "say",
-          "start": 5.471,
-          "end": 6.23,
+          "start": 4.06,
+          "end": 4.5,
           "highlight": false
         }
       ]
     },
     {
       "id": 2,
-      "start": 6.23,
-      "end": 9.5,
+      "start": 5.69,
+      "end": 9.39,
       "background": "black",
       "words": [
         {
           "text": "I",
-          "start": 6.23,
-          "end": 6.422,
+          "start": 5.69,
+          "end": 6.04,
           "highlight": false
         },
         {
           "text": "just",
-          "start": 6.422,
-          "end": 7.192,
+          "start": 6.04,
+          "end": 6.72,
           "highlight": false
         },
         {
           "text": "wanna",
-          "start": 7.192,
-          "end": 8.154,
+          "start": 6.72,
+          "end": 7.04,
           "highlight": false
         },
         {
           "text": "love",
-          "start": 8.154,
-          "end": 8.923,
+          "start": 7.04,
+          "end": 7.52,
           "highlight": true
         },
         {
           "text": "you",
-          "start": 8.923,
-          "end": 9.5,
+          "start": 7.52,
+          "end": 8.18,
           "highlight": false
         }
       ]
     },
     {
       "id": 3,
-      "start": 9.5,
-      "end": 12.28,
+      "start": 9.39,
+      "end": 12.38,
       "background": "purple",
       "words": [
         {
           "text": "You",
-          "start": 9.5,
-          "end": 10.142,
+          "start": 9.39,
+          "end": 9.74,
           "highlight": false
         },
         {
           "text": "are",
-          "start": 10.142,
-          "end": 10.783,
+          "start": 9.74,
+          "end": 9.98,
           "highlight": false
         },
         {
           "text": "far",
-          "start": 10.783,
-          "end": 11.425,
+          "start": 9.98,
+          "end": 10.28,
           "highlight": false
         },
         {
           "text": "away",
-          "start": 11.425,
-          "end": 12.28,
+          "start": 10.28,
+          "end": 11.9,
           "highlight": true
         }
       ]
     },
     {
       "id": 4,
-      "start": 12.28,
-      "end": 15.43,
+      "start": 12.38,
+      "end": 15.53,
       "background": "black",
       "words": [
         {
           "text": "Only",
-          "start": 12.28,
-          "end": 13.12,
+          "start": 12.38,
+          "end": 12.9,
           "highlight": false
         },
         {
           "text": "when",
-          "start": 13.12,
-          "end": 13.96,
+          "start": 12.9,
+          "end": 13.16,
           "highlight": false
         },
         {
           "text": "I",
-          "start": 13.96,
-          "end": 14.17,
+          "start": 13.16,
+          "end": 13.42,
           "highlight": false
         },
         {
           "text": "see",
-          "start": 14.17,
-          "end": 14.8,
+          "start": 13.42,
+          "end": 13.66,
           "highlight": false
         },
         {
           "text": "you",
-          "start": 14.8,
-          "end": 15.43,
+          "start": 13.66,
+          "end": 15.0,
           "highlight": false
         }
       ]
     },
     {
       "id": 5,
-      "start": 15.43,
-      "end": 18.63,
+      "start": 15.53,
+      "end": 18.61,
       "background": "black",
       "words": [
         {
           "text": "Things",
-          "start": 15.43,
-          "end": 16.39,
+          "start": 15.53,
+          "end": 15.9,
           "highlight": false
         },
         {
           "text": "are",
-          "start": 16.39,
-          "end": 16.87,
+          "start": 15.9,
+          "end": 16.14,
           "highlight": false
         },
         {
           "text": "making",
-          "start": 16.87,
-          "end": 17.83,
+          "start": 16.14,
+          "end": 16.46,
           "highlight": false
         },
         {
           "text": "sense",
-          "start": 17.83,
-          "end": 18.63,
+          "start": 16.46,
+          "end": 17.44,
           "highlight": true
         }
       ]
     },
     {
       "id": 6,
-      "start": 18.63,
-      "end": 21.27,
+      "start": 18.61,
+      "end": 20.98,
       "background": "black",
       "words": [
         {
           "text": "I",
-          "start": 18.63,
-          "end": 18.769,
+          "start": 18.61,
+          "end": 18.96,
           "highlight": false
         },
         {
           "text": "just",
-          "start": 18.769,
-          "end": 19.325,
+          "start": 18.96,
+          "end": 19.14,
           "highlight": false
         },
         {
           "text": "wanna",
-          "start": 19.325,
-          "end": 20.019,
+          "start": 19.14,
+          "end": 19.48,
           "highlight": false
         },
         {
           "text": "bother",
-          "start": 20.019,
-          "end": 20.853,
+          "start": 19.48,
+          "end": 20.04,
           "highlight": false
         },
         {
           "text": "you",
-          "start": 20.853,
-          "end": 21.27,
+          "start": 20.04,
+          "end": 20.98,
           "highlight": false
         }
       ]
     },
     {
       "id": 7,
-      "start": 21.27,
-      "end": 24.64,
+      "start": 20.98,
+      "end": 24.74,
       "background": "black",
       "words": [
         {
           "text": "In",
-          "start": 21.27,
-          "end": 21.625,
+          "start": 20.98,
+          "end": 21.62,
           "highlight": false
         },
         {
           "text": "the",
-          "start": 21.625,
-          "end": 22.157,
+          "start": 21.62,
+          "end": 21.88,
           "highlight": false
         },
         {
           "text": "middle",
-          "start": 22.157,
-          "end": 23.221,
+          "start": 21.88,
+          "end": 22.2,
           "highlight": true
         },
         {
           "text": "of",
-          "start": 23.221,
-          "end": 23.576,
+          "start": 22.2,
+          "end": 22.56,
           "highlight": false
         },
         {
           "text": "the",
-          "start": 23.576,
-          "end": 24.108,
+          "start": 22.56,
+          "end": 22.7,
           "highlight": false
         },
         {
           "text": "day",
-          "start": 24.108,
-          "end": 24.64,
+          "start": 22.7,
+          "end": 23.52,
           "highlight": false
         }
       ]
     },
     {
       "id": 8,
-      "start": 24.64,
-      "end": 27.9,
+      "start": 24.74,
+      "end": 27.91,
       "background": "black",
       "words": [
         {
           "text": "I",
-          "start": 24.64,
-          "end": 24.832,
+          "start": 24.74,
+          "end": 25.2,
           "highlight": false
         },
         {
           "text": "just",
-          "start": 24.832,
-          "end": 25.599,
+          "start": 25.2,
+          "end": 25.28,
           "highlight": false
         },
         {
           "text": "wanna",
-          "start": 25.599,
-          "end": 26.558,
+          "start": 25.26,
+          "end": 26.38,
           "highlight": false
         },
         {
           "text": "call",
-          "start": 26.558,
-          "end": 27.325,
+          "start": 26.38,
+          "end": 26.46,
           "highlight": false
         },
         {
           "text": "you",
-          "start": 27.325,
-          "end": 27.9,
+          "start": 26.38,
+          "end": 26.84,
           "highlight": false
         }
       ]
     },
     {
       "id": 9,
-      "start": 27.9,
-      "end": 30.93,
+      "start": 27.91,
+      "end": 30.99,
       "background": "black",
       "words": [
         {
           "text": "I",
-          "start": 27.9,
-          "end": 28.133,
+          "start": 27.91,
+          "end": 28.26,
           "highlight": false
         },
         {
           "text": "just",
-          "start": 28.133,
-          "end": 29.065,
+          "start": 28.26,
+          "end": 28.44,
           "highlight": false
         },
         {
           "text": "wanna",
-          "start": 29.065,
-          "end": 30.231,
+          "start": 28.44,
+          "end": 28.9,
           "highlight": false
         },
         {
           "text": "say",
-          "start": 30.231,
-          "end": 30.93,
+          "start": 28.9,
+          "end": 29.88,
           "highlight": false
         }
       ]
     },
     {
       "id": 10,
-      "start": 30.93,
-      "end": 34.11,
+      "start": 30.99,
+      "end": 34.15,
       "background": "black",
       "words": [
         {
           "text": "I",
-          "start": 30.93,
-          "end": 31.117,
+          "start": 30.99,
+          "end": 31.34,
           "highlight": false
         },
         {
           "text": "just",
-          "start": 31.117,
-          "end": 31.865,
+          "start": 31.34,
+          "end": 31.52,
           "highlight": false
         },
         {
           "text": "wanna",
-          "start": 31.865,
-          "end": 32.801,
+          "start": 31.52,
+          "end": 31.82,
           "highlight": false
         },
         {
           "text": "love",
-          "start": 32.801,
-          "end": 33.549,
+          "start": 31.82,
+          "end": 32.46,
           "highlight": true
         },
         {
           "text": "you",
-          "start": 33.549,
-          "end": 34.11,
+          "start": 32.46,
+          "end": 33.38,
           "highlight": false
         }
       ]
     },
     {
       "id": 11,
-      "start": 34.11,
-      "end": 37.33,
+      "start": 34.15,
+      "end": 37.35,
       "background": "purple",
       "words": [
         {
           "text": "You",
-          "start": 34.11,
-          "end": 34.853,
+          "start": 34.15,
+          "end": 34.5,
           "highlight": false
         },
         {
           "text": "are",
-          "start": 34.853,
-          "end": 35.596,
+          "start": 34.5,
+          "end": 34.74,
           "highlight": false
         },
         {
           "text": "far",
-          "start": 35.596,
-          "end": 36.339,
+          "start": 34.74,
+          "end": 35.04,
           "highlight": false
         },
         {
           "text": "away",
-          "start": 36.339,
-          "end": 37.33,
+          "start": 35.04,
+          "end": 36.76,
           "highlight": true
         }
       ]
     },
     {
       "id": 12,
-      "start": 37.33,
-      "end": 40.18,
+      "start": 37.35,
+      "end": 40.28,
       "background": "black",
       "words": [
         {
           "text": "Only",
-          "start": 37.33,
-          "end": 38.09,
+          "start": 37.35,
+          "end": 37.7,
           "highlight": false
         },
         {
           "text": "when",
-          "start": 38.09,
-          "end": 38.85,
+          "start": 37.7,
+          "end": 37.98,
           "highlight": false
         },
         {
           "text": "I",
-          "start": 38.85,
-          "end": 39.04,
+          "start": 37.98,
+          "end": 38.2,
           "highlight": false
         },
         {
           "text": "see",
-          "start": 39.04,
-          "end": 39.61,
+          "start": 38.2,
+          "end": 38.78,
           "highlight": false
         },
         {
           "text": "you",
-          "start": 39.61,
-          "end": 40.18,
+          "start": 38.78,
+          "end": 39.94,
           "highlight": false
         }
       ]
     },
     {
       "id": 13,
-      "start": 40.18,
-      "end": 43.34,
+      "start": 40.28,
+      "end": 43.43,
       "background": "black",
       "words": [
         {
           "text": "Things",
-          "start": 40.18,
-          "end": 41.128,
+          "start": 40.28,
+          "end": 40.7,
           "highlight": false
         },
         {
           "text": "are",
-          "start": 41.128,
-          "end": 41.602,
+          "start": 40.7,
+          "end": 40.94,
           "highlight": false
         },
         {
           "text": "making",
-          "start": 41.602,
-          "end": 42.55,
+          "start": 40.94,
+          "end": 41.24,
           "highlight": false
         },
         {
           "text": "sense",
-          "start": 42.55,
-          "end": 43.34,
+          "start": 41.24,
+          "end": 42.1,
           "highlight": true
         }
       ]
     },
     {
       "id": 14,
-      "start": 43.34,
-      "end": 46.05,
+      "start": 43.43,
+      "end": 46.15,
       "background": "black",
       "words": [
         {
           "text": "I",
-          "start": 43.34,
-          "end": 43.483,
+          "start": 43.43,
+          "end": 43.78,
           "highlight": false
         },
         {
           "text": "just",
-          "start": 43.483,
-          "end": 44.053,
+          "start": 43.78,
+          "end": 43.96,
           "highlight": false
         },
         {
           "text": "wanna",
-          "start": 44.053,
-          "end": 44.766,
+          "start": 43.96,
+          "end": 44.38,
           "highlight": false
         },
         {
           "text": "bother",
-          "start": 44.766,
-          "end": 45.622,
+          "start": 44.38,
+          "end": 44.94,
           "highlight": false
         },
         {
           "text": "you",
-          "start": 45.622,
-          "end": 46.05,
+          "start": 44.94,
+          "end": 45.92,
           "highlight": false
         }
       ]
     },
     {
       "id": 15,
-      "start": 46.05,
-      "end": 50.05,
+      "start": 46.15,
+      "end": 50.15,
       "background": "black",
       "words": [
         {
           "text": "In",
-          "start": 46.05,
-          "end": 46.471,
+          "start": 46.15,
+          "end": 46.72,
           "highlight": false
         },
         {
           "text": "the",
-          "start": 46.471,
-          "end": 47.103,
+          "start": 46.72,
+          "end": 47.04,
           "highlight": false
         },
         {
           "text": "middle",
-          "start": 47.103,
-          "end": 48.366,
+          "start": 47.04,
+          "end": 47.12,
           "highlight": true
         },
         {
           "text": "of",
-          "start": 48.366,
-          "end": 48.787,
+          "start": 47.04,
+          "end": 47.38,
           "highlight": false
         },
         {
           "text": "the",
-          "start": 48.787,
-          "end": 49.418,
+          "start": 47.38,
+          "end": 47.52,
           "highlight": false
         },
         {
           "text": "day",
-          "start": 49.418,
-          "end": 50.05,
+          "start": 47.52,
+          "end": 48.08,
           "highlight": false
         }
       ]
