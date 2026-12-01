@@ -1,0 +1,13 @@
+[
+  {
+    "song": "Santa Fe Klan Amor",
+    "audio": "caminho/para/santa_fe_klan_amor.mp3",
+    "start": 35,
+    "end": 88,
+    "lead_in": 2.0,
+    "ratio": "9:16",
+    "highlight": ["amor", "amar", "perfecta", "perfeita"],
+    "purple_blocks": [3],
+    "out": "output/videos/amor_9x16.mp4"
+  }
+]

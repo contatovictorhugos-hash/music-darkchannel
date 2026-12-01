@@ -32,6 +32,7 @@ export interface LyricBlock {
 
 export interface LyricsData {
   fps: number;
+  introSeconds?: number;
   durationInSeconds: number;
   blocks: LyricBlock[];
 }
@@ -40,20 +41,25 @@ const PURPLE_BG = "#4E1454";
 const PURPLE_ACCENT = "#8E24AA";
 
 /**
- * Estrela de 4 pontas usada na abertura (0s - 2s),
+ * Estrela de 4 pontas usada na abertura,
  * expandindo até preencher a tela e depois revelando o fundo preto.
  */
-const FourPointStarIntro: React.FC<{ currentTime: number }> = ({
-  currentTime,
-}) => {
-  if (currentTime > 2.0) return null;
+const FourPointStarIntro: React.FC<{
+  currentTime: number;
+  introSeconds: number;
+}> = ({ currentTime, introSeconds }) => {
+  if (introSeconds <= 0 || currentTime > introSeconds) return null;
 
-  const scale = interpolate(currentTime, [0, 1.0], [0.4, 18], {
+  const half = introSeconds * 0.5;
+  const fadeStart = introSeconds * 0.65;
+  const fadeEnd = introSeconds * 0.95;
+
+  const scale = interpolate(currentTime, [0, half], [0.4, 18], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
 
-  const opacity = interpolate(currentTime, [1.3, 1.9], [1, 0], {
+  const opacity = interpolate(currentTime, [fadeStart, fadeEnd], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -84,16 +90,27 @@ const FourPointStarIntro: React.FC<{ currentTime: number }> = ({
   );
 };
 
-export const KineticLyrics: React.FC<{ data: LyricsData }> = ({ data }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const currentTime = frame / fps;
+export type AspectRatio = "9:16" | "16:9" | "1:1";
 
-  const activeBlock = data.blocks.find(
+export type KineticLyricsProps = {
+  data?: LyricsData;
+  aspectRatio?: AspectRatio;
+};
+
+export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
+  const frame = useCurrentFrame();
+  const { fps, height } = useVideoConfig();
+  const currentTime = frame / fps;
+  const lyricsData = data ?? { fps: 30, durationInSeconds: 15, blocks: [] };
+  const introSeconds = lyricsData.introSeconds ?? 2.0;
+
+  const activeBlock = lyricsData.blocks.find(
     (b) => currentTime >= b.start && currentTime < b.end
   );
 
   const isPurpleBg = activeBlock?.background === "purple";
+  const fontSize = height >= 1920 ? 96 : 74;
+  const bottomStarOffset = height >= 1920 ? 110 : 56;
 
   return (
     <AbsoluteFill
@@ -109,7 +126,10 @@ export const KineticLyrics: React.FC<{ data: LyricsData }> = ({ data }) => {
       <Audio src={staticFile("audio.mp3")} />
 
       {/* Abertura com estrela roxa de 4 pontas */}
-      <FourPointStarIntro currentTime={currentTime} />
+      <FourPointStarIntro
+        currentTime={currentTime}
+        introSeconds={introSeconds}
+      />
 
       {/* Bloco de tipografia cinética empilhada */}
       {activeBlock && (
@@ -138,7 +158,7 @@ export const KineticLyrics: React.FC<{ data: LyricsData }> = ({ data }) => {
               extrapolateRight: "clamp",
             });
 
-            // Efeito de contraste: palavra atual em 100%, palavras anteriores recuam para 0.35
+            // Palavra atual em 100%, palavras anteriores recuam para 0.35
             const isPastWord = currentTime >= word.end;
             const finalOpacity = isPastWord ? 0.35 : entryOpacity;
 
@@ -153,7 +173,7 @@ export const KineticLyrics: React.FC<{ data: LyricsData }> = ({ data }) => {
                 key={`${activeBlock.id}-${idx}`}
                 style={{
                   color,
-                  fontSize: 96,
+                  fontSize,
                   fontWeight: 900,
                   lineHeight: 0.92,
                   letterSpacing: "-0.03em",
@@ -173,7 +193,7 @@ export const KineticLyrics: React.FC<{ data: LyricsData }> = ({ data }) => {
       <div
         style={{
           position: "absolute",
-          bottom: 110,
+          bottom: bottomStarOffset,
           display: "flex",
           justifyContent: "center",
           width: "100%",

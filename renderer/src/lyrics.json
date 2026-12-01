@@ -1,5 +1,6 @@
 {
   "fps": 30,
+  "introSeconds": 2.0,
   "durationInSeconds": 56.0,
   "blocks": [
     {

@@ -3,8 +3,8 @@ Módulo 1: Descoberta gratuita de músicas em alta (YouTube Data API v3)
 e busca automática de letras sincronizadas (.lrc) via LRCLIB (gratuita, sem API key).
 
 Uso:
-  python 1_discover.py --query "cumbia romantica" --max 10
-  python 1_discover.py --trending --region MX --max 10
+  python3 1_discover.py --query "Santa Fe Klan Amor"
+  python3 1_discover.py --trending --region BR --max 10
 """
 
 import argparse
@@ -18,6 +18,23 @@ from pathlib import Path
 YOUTUBE_SEARCH_URL = "https://www.googleapis.com/youtube/v3/search"
 YOUTUBE_VIDEOS_URL = "https://www.googleapis.com/youtube/v3/videos"
 LRCLIB_SEARCH_URL = "https://lrclib.net/api/search"
+
+
+def load_dotenv(env_path: Path = Path(".env")) -> None:
+    """Carrega variáveis de um arquivo .env local sem dependências externas."""
+    if not env_path.exists():
+        return
+    for line in env_path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+def slugify(text: str) -> str:
+    text = re.sub(r"[^\w\s-]", "", text.lower())
+    return re.sub(r"[-\s]+", "_", text).strip("_") or "track"
 
 
 def _http_get_json(url: str, params: dict | None = None) -> dict | list:
@@ -39,7 +56,7 @@ def search_youtube(api_key: str, query: str | None, region: str, max_results: in
             {
                 "part": "snippet,statistics,contentDetails",
                 "chart": "mostPopular",
-                "videoCategoryId": "10",  # Categoria 10 = Música
+                "videoCategoryId": "10",
                 "regionCode": region,
                 "maxResults": max_results,
                 "key": api_key,
@@ -118,8 +135,9 @@ def find_lrc_on_lrclib(query: str) -> dict | None:
 
 
 def main() -> None:
+    load_dotenv()
     parser = argparse.ArgumentParser(description="Descobrir músicas no YouTube + letras LRC no LRCLIB")
-    parser.add_argument("--query", type=str, help="Termo de busca no YouTube (ex: 'santa fe klan amor')")
+    parser.add_argument("--query", type=str, help="Termo de busca (ex: 'Santa Fe Klan Amor')")
     parser.add_argument("--trending", action="store_true", help="Buscar músicas em alta no YouTube")
     parser.add_argument("--region", type=str, default="BR", help="Código do país para trending (BR, MX, US...)")
     parser.add_argument("--max", type=int, default=5, help="Quantidade de resultados")
@@ -128,18 +146,18 @@ def main() -> None:
 
     api_key = os.environ.get("YOUTUBE_API_KEY")
     if not api_key:
-        print("⚠️  YOUTUBE_API_KEY não definida.")
-        if args.query:
-            print(f"🔎 Testando busca direta no LRCLIB para: '{args.query}'...")
-            lrc = find_lrc_on_lrclib(args.query)
-            if lrc:
-                out_dir = Path(args.out).parent
-                out_dir.mkdir(parents=True, exist_ok=True)
-                lrc_path = out_dir / "found.lrc"
-                lrc_path.write_text(lrc["syncedLyrics"], encoding="utf-8")
-                print(f"✅ Letra encontrada: {lrc['artistName']} - {lrc['trackName']} -> salva em {lrc_path}")
-            else:
-                print("❌ Nenhuma letra sincronizada encontrada no LRCLIB.")
+        if not args.query:
+            parser.error("Sem YOUTUBE_API_KEY no .env, informe --query 'artista musica' para buscar no LRCLIB.")
+        print(f"🔎 Buscando letra sincronizada no LRCLIB para: '{args.query}'...")
+        lrc = find_lrc_on_lrclib(args.query)
+        if lrc:
+            lrc_dir = Path(args.out).parent / "lrcs"
+            lrc_dir.mkdir(parents=True, exist_ok=True)
+            lrc_path = lrc_dir / f"{slugify(args.query)}.lrc"
+            lrc_path.write_text(lrc["syncedLyrics"], encoding="utf-8")
+            print(f"✅ Letra encontrada: {lrc['artistName']} - {lrc['trackName']} -> salva em {lrc_path}")
+        else:
+            print("❌ Nenhuma letra sincronizada encontrada no LRCLIB.")
         return
 
     if not args.trending and not args.query:
