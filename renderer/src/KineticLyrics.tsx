@@ -2,6 +2,7 @@ import React from "react";
 import {
   AbsoluteFill,
   Audio,
+  Easing,
   interpolate,
   spring,
   staticFile,
@@ -50,18 +51,20 @@ const FourPointStarIntro: React.FC<{
 }> = ({ currentTime, introSeconds }) => {
   if (introSeconds <= 0 || currentTime > introSeconds) return null;
 
-  const half = introSeconds * 0.5;
-  const fadeStart = introSeconds * 0.65;
-  const fadeEnd = introSeconds * 0.95;
+  const half = introSeconds * 0.55;
+  const fadeStart = introSeconds * 0.6;
+  const fadeEnd = introSeconds * 0.98;
 
-  const scale = interpolate(currentTime, [0, half], [0.4, 18], {
+  const scale = interpolate(currentTime, [0, half], [0.35, 18], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
+    easing: Easing.inOut(Easing.cubic),
   });
 
   const opacity = interpolate(currentTime, [fadeStart, fadeEnd], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
+    easing: Easing.out(Easing.quad),
   });
 
   return (
@@ -111,6 +114,31 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
   const isPurpleBg = activeBlock?.background === "purple";
   const fontSize = height >= 1920 ? 96 : 74;
   const bottomStarOffset = height >= 1920 ? 110 : 56;
+
+  // Estrela inferior surge suavemente após o pico da abertura e gira continuamente
+  const starAppearStart = Math.max(0.3, introSeconds * 0.45);
+  const starOpacity = interpolate(
+    currentTime,
+    [starAppearStart, starAppearStart + 0.5],
+    [0, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+    }
+  );
+  const starEntryScale =
+    currentTime < starAppearStart
+      ? 0.4
+      : interpolate(
+          spring({
+            frame: Math.max(0, frame - Math.round(starAppearStart * fps)),
+            fps,
+            config: { damping: 14, stiffness: 180 },
+          }),
+          [0, 1],
+          [0.4, 1]
+        );
+  const starRotation = currentTime * 36;
 
   return (
     <AbsoluteFill
@@ -198,7 +226,7 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
         </div>
       )}
 
-      {/* Estrela fixa na base (assinatura visual do canal) */}
+      {/* Estrela na base surgindo e girando continuamente */}
       <div
         style={{
           position: "absolute",
@@ -206,9 +234,18 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
           display: "flex",
           justifyContent: "center",
           width: "100%",
+          opacity: starOpacity,
         }}
       >
-        <svg width="46" height="46" viewBox="0 0 24 24" fill="#FFFFFF">
+        <svg
+          width="46"
+          height="46"
+          viewBox="0 0 24 24"
+          fill="#FFFFFF"
+          style={{
+            transform: `scale(${starEntryScale}) rotate(${starRotation}deg)`,
+          }}
+        >
           <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
         </svg>
       </div>

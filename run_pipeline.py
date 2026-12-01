@@ -116,15 +116,20 @@ def run_job(job: dict) -> Path:
 
     props = json.dumps({"data": data, "aspectRatio": ratio}, ensure_ascii=False)
     print(f"🚀 Renderizando vídeo ({ratio}, {data['durationInSeconds']}s) -> {out_video}")
+    render_cmd = [
+        "npx",
+        "remotion",
+        "render",
+        "KineticLyrics",
+        str(out_video),
+        f"--props={props}",
+    ]
+    system_chrome = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+    if system_chrome.exists():
+        render_cmd.append(f"--browser-executable={system_chrome}")
+
     subprocess.run(
-        [
-            "npx",
-            "remotion",
-            "render",
-            "KineticLyrics",
-            str(out_video),
-            f"--props={props}",
-        ],
+        render_cmd,
         cwd=RENDERER_DIR,
         check=True,
     )
