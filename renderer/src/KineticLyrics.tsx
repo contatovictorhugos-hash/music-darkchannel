@@ -4,6 +4,7 @@ import {
   Audio,
   Easing,
   interpolate,
+  interpolateColors,
   spring,
   staticFile,
   useCurrentFrame,
@@ -14,6 +15,10 @@ import { loadFont } from "@remotion/google-fonts/PlayfairDisplay";
 
 const { fontFamily } = loadFont("normal", {
   weights: ["400", "700", "900"],
+  subsets: ["latin"],
+});
+loadFont("italic", {
+  weights: ["900"],
   subsets: ["latin"],
 });
 
@@ -95,6 +100,19 @@ export interface LyricsData {
   blocks: LyricBlock[];
 }
 
+const isBlockThemed = (block?: LyricBlock): boolean =>
+  block?.background === "themed" || block?.background === "purple";
+
+const StarIcon: React.FC<{
+  size?: number;
+  fill: string;
+  style?: React.CSSProperties;
+}> = ({ size = 48, fill, style }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill={fill} style={style}>
+    <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
+  </svg>
+);
+
 /**
  * Estrela de 4 pontas usada na abertura,
  * expandindo até preencher a tela e depois revelando o fundo preto.
@@ -166,18 +184,42 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
   const audioUrl = staticFile("audio.mp3");
   const audioData = useAudioData(audioUrl);
 
-  const activeBlock = lyricsData.blocks.find(
+  const activeIdx = lyricsData.blocks.findIndex(
     (b) => currentTime >= b.start && currentTime < b.end
   );
+  const activeBlock = activeIdx >= 0 ? lyricsData.blocks[activeIdx] : undefined;
+  const prevBlock =
+    activeIdx > 0 ? lyricsData.blocks[activeIdx - 1] : undefined;
 
-  const isThemedBg =
-    activeBlock?.background === "themed" || activeBlock?.background === "purple";
+  // Transição rápida de 4 frames ao alternar entre preto e a cor do tema
+  const isCurrentThemed = isBlockThemed(activeBlock);
+  const wasPrevThemed = isBlockThemed(prevBlock);
+  let bgBlend = isCurrentThemed ? 1 : 0;
+  if (activeBlock && isCurrentThemed !== wasPrevThemed) {
+    const blockLocalFrame = frame - Math.round(activeBlock.start * fps);
+    bgBlend = interpolate(
+      blockLocalFrame,
+      [0, 4],
+      [wasPrevThemed ? 1 : 0, isCurrentThemed ? 1 : 0],
+      {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      }
+    );
+  }
+  const backgroundColor = interpolateColors(
+    bgBlend,
+    [0, 1],
+    ["#000000", theme.bg]
+  );
 
   const baseFontSize = height >= 1920 ? 94 : 72;
   const wordCount = activeBlock?.words.length ?? 0;
   const hasWordTranslation =
     lyricsData.translateMode !== "block" &&
     Boolean(activeBlock?.words.some((w) => w.translation));
+  const isBlockTranslateMode = lyricsData.translateMode === "block";
+
   const fontSize =
     wordCount >= 6
       ? Math.round(baseFontSize * (hasWordTranslation ? 0.78 : 0.86))
@@ -186,6 +228,7 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
         : baseFontSize;
 
   const bottomStarOffset = height >= 1920 ? 110 : 56;
+  const blockTranslationBottom = bottomStarOffset + (height >= 1920 ? 92 : 74);
   const hasMeta = Boolean(lyricsData.meta?.title || lyricsData.meta?.artist);
 
   // Sequência de abertura: título/artista aparecem e somem suave; depois a estrela começa a pulsar
@@ -229,19 +272,45 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
           [0, 1],
           [0.4, 1]
         );
-  const starRotation = currentTime * 36;
 
-  // Pulso reativo aos graves da música
+  // Giro rápido (+360° em 0.4s) sempre que entra um bloco colorido (Spin Burst)
+  let spinBurstDeg = 0;
+  for (const b of lyricsData.blocks) {
+    if (isBlockThemed(b) && currentTime >= b.start) {
+      const burstProgress = interpolate(
+        currentTime,
+        [b.start, b.start + 0.4],
+        [0, 1],
+        {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+          easing: Easing.out(Easing.cubic),
+        }
+      );
+      spinBurstDeg += burstProgress * 360;
+    }
+  }
+  const starRotation = currentTime * 36 + spinBurstDeg;
+
+  // Pulso, Kick Hop (pulinho no grave) e Ondinha/Halo reativos à música
   let bassBoost = 0;
+  let kickHopY = 0;
+  let haloScale = 1;
+  let haloOpacity = 0;
+
   if (audioData && currentTime >= starAppearStart) {
-    const visualization = visualizeAudio({
-      fps,
-      frame,
-      audioData,
-      numberOfSamples: 16,
-      smoothing: true,
-    });
-    const bass = (visualization[0] + visualization[1] + visualization[2]) / 3;
+    const getBassAtFrame = (f: number) => {
+      const viz = visualizeAudio({
+        fps,
+        frame: Math.max(0, f),
+        audioData,
+        numberOfSamples: 16,
+        smoothing: true,
+      });
+      return (viz[0] + viz[1] + viz[2]) / 3;
+    };
+
+    const bass = getBassAtFrame(frame);
     const pulseReady = interpolate(
       currentTime,
       [starAppearStart, starAppearStart + 0.5],
@@ -251,20 +320,66 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
         extrapolateRight: "clamp",
       }
     );
+
     bassBoost =
       interpolate(bass, [0.02, 0.35], [0, 0.2], {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
       }) * pulseReady;
+
+    // Pulinho rápido (-13px) nos drops/batidas fortes
+    const kickStrength = interpolate(bass, [0.14, 0.32], [0, 1], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.out(Easing.quad),
+    });
+    kickHopY = -13 * kickStrength * pulseReady;
+
+    // Halo expansivo na batida forte (procurando pico nos últimos 8 frames)
+    let hitAge: number | null = null;
+    for (let age = 0; age <= 8; age++) {
+      if (getBassAtFrame(frame - age) >= 0.16) {
+        hitAge = age;
+        break;
+      }
+    }
+    if (hitAge !== null) {
+      haloScale = interpolate(hitAge, [0, 8], [1.0, 2.2], {
+        extrapolateRight: "clamp",
+        easing: Easing.out(Easing.cubic),
+      });
+      haloOpacity =
+        interpolate(hitAge, [0, 8], [0.42, 0], {
+          extrapolateRight: "clamp",
+        }) *
+        starOpacity *
+        pulseReady;
+    }
   }
 
   const starFinalScale = starEntryScale * (1 + bassBoost);
-  const starColor = isThemedBg ? theme.starOnBg : theme.star;
+  const starColor = interpolateColors(
+    bgBlend,
+    [0, 1],
+    [theme.star, theme.starOnBg]
+  );
+
+  const blockTranslationOpacity = activeBlock
+    ? interpolate(
+        frame - Math.round(activeBlock.start * fps),
+        [0, 4],
+        [0, 0.88],
+        {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        }
+      )
+    : 0;
 
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: isThemedBg ? theme.bg : "#000000",
+        backgroundColor,
         justifyContent: "center",
         alignItems: "center",
         fontFamily,
@@ -290,6 +405,7 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
             justifyContent: "center",
             textAlign: "center",
             gap: hasWordTranslation ? "10px" : "6px",
+            paddingBottom: isBlockTranslateMode ? 96 : 0,
           }}
         >
           {activeBlock.words.map((word, idx) => {
@@ -308,6 +424,11 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
               extrapolateRight: "clamp",
             });
 
+            const entryBlur = interpolate(localFrame, [0, 3], [4, 0], {
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+            });
+
             const pastOpacity = interpolate(
               frame - wordEndFrame,
               [0, 4],
@@ -320,7 +441,7 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
             const finalOpacity = Math.min(entryOpacity, pastOpacity);
 
             const color = word.highlight
-              ? isThemedBg
+              ? isCurrentThemed
                 ? theme.highlightOnBg
                 : theme.accent
               : "#FFFFFF";
@@ -334,6 +455,10 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
                   alignItems: "center",
                   opacity: finalOpacity,
                   transform: `scale(${interpolate(scale, [0, 1], [0.85, 1])})`,
+                  filter:
+                    entryBlur > 0.05
+                      ? `blur(${entryBlur.toFixed(2)}px)`
+                      : undefined,
                 }}
               >
                 <div
@@ -341,6 +466,7 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
                     color,
                     fontSize,
                     fontWeight: 900,
+                    fontStyle: word.highlight ? "italic" : "normal",
                     lineHeight: 0.92,
                     letterSpacing: "-0.03em",
                     textTransform: "lowercase",
@@ -367,21 +493,35 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
               </div>
             );
           })}
+        </div>
+      )}
 
-          {lyricsData.translateMode === "block" && activeBlock.translation && (
-            <div
-              style={{
-                color: starColor,
-                fontSize: Math.round(fontSize * 0.32),
-                fontWeight: 400,
-                lineHeight: 1.2,
-                marginTop: 20,
-                opacity: 0.85,
-              }}
-            >
-              {activeBlock.translation}
-            </div>
-          )}
+      {/* Tradução por bloco em posição fixa (entre a letra e a estrela) */}
+      {isBlockTranslateMode && activeBlock?.translation && (
+        <div
+          style={{
+            position: "absolute",
+            bottom: blockTranslationBottom,
+            width: "100%",
+            padding: "0 80px",
+            display: "flex",
+            justifyContent: "center",
+            textAlign: "center",
+            opacity: blockTranslationOpacity,
+            pointerEvents: "none",
+          }}
+        >
+          <div
+            style={{
+              color: starColor,
+              fontSize: height >= 1920 ? 30 : 24,
+              fontWeight: 400,
+              lineHeight: 1.25,
+              maxWidth: "880px",
+            }}
+          >
+            {activeBlock.translation}
+          </div>
         </div>
       )}
 
@@ -430,31 +570,72 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
         </div>
       )}
 
-      {/* Estrela na base na cor do tema, girando e pulsando no grave */}
+      {/* Estrela na base: ondinha/halo + giro normal + spin burst + pulinho no grave */}
       <div
         style={{
           position: "absolute",
           bottom: bottomStarOffset,
           display: "flex",
           justifyContent: "center",
+          alignItems: "center",
           width: "100%",
-          opacity: starOpacity,
           pointerEvents: "none",
         }}
       >
-        <svg
-          width="48"
-          height="48"
-          viewBox="0 0 24 24"
-          fill={starColor}
-          style={{
-            transform: `scale(${starFinalScale}) rotate(${starRotation}deg)`,
-            filter: `drop-shadow(0 0 8px ${theme.star}66)`,
-          }}
-        >
-          <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
-        </svg>
+        {haloOpacity > 0.01 && (
+          <div
+            style={{
+              position: "absolute",
+              opacity: haloOpacity,
+              transform: `translateY(${kickHopY}px) scale(${haloScale}) rotate(${starRotation}deg)`,
+            }}
+          >
+            <StarIcon size={48} fill={starColor} />
+          </div>
+        )}
+
+        <div style={{ opacity: starOpacity }}>
+          <StarIcon
+            size={48}
+            fill={starColor}
+            style={{
+              transform: `translateY(${kickHopY}px) scale(${starFinalScale}) rotate(${starRotation}deg)`,
+              filter: `drop-shadow(0 0 8px ${theme.star}66)`,
+            }}
+          />
+        </div>
       </div>
+
+      {/* Vinheta suave nas bordas */}
+      <AbsoluteFill
+        style={{
+          pointerEvents: "none",
+          background:
+            "radial-gradient(circle at center, transparent 52%, rgba(0, 0, 0, 0.55) 100%)",
+        }}
+      />
+
+      {/* Grão leve de cinema (opacity: 0.04) */}
+      <AbsoluteFill
+        style={{
+          pointerEvents: "none",
+          opacity: 0.04,
+          mixBlendMode: "screen",
+        }}
+      >
+        <svg width="100%" height="100%">
+          <filter id="cinema-grain">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.85"
+              numOctaves="2"
+              seed={frame % 24}
+              stitchTiles="stitch"
+            />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#cinema-grain)" />
+        </svg>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
