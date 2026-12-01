@@ -227,8 +227,8 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
         ? Math.round(baseFontSize * 0.88)
         : baseFontSize;
 
-  const bottomStarOffset = height >= 1920 ? 110 : 56;
-  const blockTranslationBottom = bottomStarOffset + (height >= 1920 ? 92 : 74);
+  const bottomStarOffset = height >= 1920 ? 86 : 48;
+  const blockTranslationBottom = bottomStarOffset + (height >= 1920 ? 124 : 88);
   const hasMeta = Boolean(lyricsData.meta?.title || lyricsData.meta?.artist);
 
   // Sequência de abertura: título/artista aparecem e somem suave; depois a estrela começa a pulsar
@@ -311,6 +311,13 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
     };
 
     const bass = getBassAtFrame(frame);
+    const smoothBass =
+      getBassAtFrame(frame - 2) * 0.1 +
+      getBassAtFrame(frame - 1) * 0.2 +
+      bass * 0.4 +
+      getBassAtFrame(frame + 1) * 0.2 +
+      getBassAtFrame(frame + 2) * 0.1;
+
     const pulseReady = interpolate(
       currentTime,
       [starAppearStart, starAppearStart + 0.5],
@@ -322,18 +329,18 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
     );
 
     bassBoost =
-      interpolate(bass, [0.02, 0.35], [0, 0.2], {
+      interpolate(smoothBass, [0.03, 0.35], [0, 0.14], {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
       }) * pulseReady;
 
-    // Pulinho rápido (-13px) nos drops/batidas fortes
-    const kickStrength = interpolate(bass, [0.14, 0.32], [0, 1], {
+    // Pulinho harmônico e suave (-7px) nos graves mais fortes
+    const kickStrength = interpolate(smoothBass, [0.16, 0.36], [0, 1], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
-      easing: Easing.out(Easing.quad),
+      easing: Easing.inOut(Easing.sin),
     });
-    kickHopY = -13 * kickStrength * pulseReady;
+    kickHopY = -7 * kickStrength * pulseReady;
 
     // Halo expansivo na batida forte (procurando pico nos últimos 8 frames)
     let hitAge: number | null = null;
@@ -405,7 +412,7 @@ export const KineticLyrics: React.FC<KineticLyricsProps> = ({ data }) => {
             justifyContent: "center",
             textAlign: "center",
             gap: hasWordTranslation ? "10px" : "6px",
-            paddingBottom: isBlockTranslateMode ? 96 : 0,
+            paddingBottom: isBlockTranslateMode ? 120 : 0,
           }}
         >
           {activeBlock.words.map((word, idx) => {
